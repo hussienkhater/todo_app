@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: InkWell(
             onTap: () {
               showModalBottomSheet(
-                backgroundColor: AppColors.secondaryColor,
+                backgroundColor: Colors.white,
                 isScrollControlled: true,
                 context: context,
                 builder: (context) {

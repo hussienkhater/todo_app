@@ -1,16 +1,38 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:todo_project/edit_task.dart';
+import 'package:todo_project/providers/edit_show_date_picker.dart';
+import 'package:todo_project/providers/show_date_picker.dart';
+import 'package:todo_project/register/create_acc.dart';
+import 'package:todo_project/register/sign_in.dart';
 
 import 'firebase_options.dart';
 import 'home.dart';
+import 'models/task_model.dart';
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(MyApp());
+  await FirebaseFirestore.instance.enableNetwork();
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => ShowDatePickerProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => EditShowDatePickerProvider(),
+        ),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -18,11 +40,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: "Home",
+      initialRoute: "SignIn",
       routes: {
-        HomeScreen.routeName: (context) => HomeScreen()
+        HomeScreen.routeName: (context) => HomeScreen(),
+        EditTask.routeName: (context) {
+          final task = ModalRoute.of(context)!.settings.arguments as TaskModel;
+          return EditTask(taskModel: task);
+        },
+        SignInAcc.routeName: (context) => SignInAcc(),
+        SignUpAcc.routeName: (context) => SignUpAcc(),
       },
-
     );
   }
 }

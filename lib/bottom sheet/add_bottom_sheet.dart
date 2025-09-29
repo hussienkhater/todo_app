@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:todo_project/app_colors.dart';
+import 'package:todo_project/firebase_functions.dart';
+import 'package:todo_project/models/task_model.dart';
+import 'package:todo_project/providers/show_date_picker.dart';
 
 class AddBottomSheet extends StatefulWidget {
   const AddBottomSheet({super.key});
@@ -8,10 +12,13 @@ class AddBottomSheet extends StatefulWidget {
   State<AddBottomSheet> createState() => _AddBottomSheetState();
 }
 DateTime selectedDate = DateTime.now();
+var titleController= TextEditingController();
+var subTitleController= TextEditingController();
 
 class _AddBottomSheetState extends State<AddBottomSheet> {
   @override
   Widget build(BuildContext context) {
+    var pro= Provider.of<ShowDatePickerProvider>(context);
     return Padding(
       padding: const EdgeInsets.all(12.0),
       child: Column(
@@ -26,6 +33,7 @@ class _AddBottomSheetState extends State<AddBottomSheet> {
             height: 20,
           ),
           TextFormField(
+            controller: titleController,
             decoration: InputDecoration(
               fillColor: Colors.white,
               filled: true,
@@ -37,6 +45,7 @@ class _AddBottomSheetState extends State<AddBottomSheet> {
             height: 20,
           ),
           TextFormField(
+            controller: subTitleController,
             decoration: InputDecoration(
                 fillColor: Colors.white,
                 filled: true,
@@ -53,7 +62,7 @@ class _AddBottomSheetState extends State<AddBottomSheet> {
           ),
           InkWell(
             onTap: (){
-              return SelectDateFun();
+              pro.selectDateFun(context);
             },
             child: Text(selectedDate.toString().substring(0,10),
               textAlign: TextAlign.center,
@@ -63,34 +72,30 @@ class _AddBottomSheetState extends State<AddBottomSheet> {
               ),
             ),
           ),
+          SizedBox(height: 20,),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              padding: EdgeInsets.all(12),
+              backgroundColor: AppColors.primaryColor,
+            ),
+              onPressed: (){
+              TaskModel task = TaskModel(
+                  title: titleController.text,
+                  subTitle: subTitleController.text,
+                  date: DateUtils.dateOnly(selectedDate).millisecondsSinceEpoch
+              );
+              FireBaseFunction.addTask(task);
+              Navigator.pop(context);
+              },
+              child: Text('Add Task',
+                style: TextStyle(
+                  fontSize: 24,
+            color: Colors.white
+          ),
+              ),
+          ),
         ],
       ),
     );
-  }
-
-  SelectDateFun() async{
-    DateTime? chosenDate = await showDatePicker(
-        context: context,
-        builder: (context,child){
-          return Theme(
-              data: ThemeData.light().copyWith(
-                colorScheme: ColorScheme.light(
-                  primary: AppColors.primaryColor,
-                  onPrimary: Colors.white,
-                  surface: AppColors.secondaryColor
-                )
-              ),
-              child: child!);
-        },
-        initialDate: selectedDate,
-        firstDate: DateTime.now(), 
-        lastDate: DateTime.now().add(Duration(days: 365))
-    );
-    if (chosenDate != null){
-      selectedDate = chosenDate;
-      setState(() {
-
-      });
-    }
   }
 }

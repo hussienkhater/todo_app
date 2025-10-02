@@ -12,6 +12,7 @@ class SignUpAcc extends StatelessWidget {
   var phoneControler = TextEditingController();
   var emailAddressControler = TextEditingController();
   var passwordControler = TextEditingController();
+  var formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,96 +29,155 @@ class SignUpAcc extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(
-                height: 70,
-              ),
-              TextField(
-                controller: nameControler,
-                keyboardType: TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: "Name",
+          child: Form(
+            key: formKey,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 70,
                 ),
-              ),
-              SizedBox(
-                height: 40,
-              ),
-              TextField(
-                controller: ageControler,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: "Age",
+                TextFormField(
+                  controller: nameControler,
+                  keyboardType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter your name";
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Name",
+                  ),
                 ),
-              ),
-              SizedBox(
-                height: 40,
-              ),
-              TextField(
-                controller: phoneControler,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: "Phone",
+                SizedBox(
+                  height: 40,
                 ),
-              ),
-              SizedBox(
-                height: 40,
-              ),
-              TextField(
-                controller: emailAddressControler,
-                keyboardType: TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: "Email Address",
+                TextFormField(
+                  controller: ageControler,
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter your age";
+                    }
+                    if(int.parse(value)<10){
+                      return "Under 10 years";
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Age",
+                  ),
                 ),
-              ),
-              SizedBox(
-                height: 40,
-              ),
-              TextField(
-                controller: passwordControler,
-                keyboardType: TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: "Password",
+                SizedBox(
+                  height: 40,
                 ),
-              ),
-              SizedBox(
-                height: 80,
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor),
-                onPressed: () {
-                  FireBaseFunction.createAccount(
-                    emailAddressControler.text,
-                    passwordControler.text,
-                    onSuccess: () {
-                      Navigator.pushNamedAndRemoveUntil(
-                          context, SignInAcc.routeName, (route) => false);
-                    },
-                    onError: (message) {
-                      showDialog(context: context, builder: (context)=>AlertDialog(
-                        title: Text("Error"),
-                        content: Text(message),
-                        actions: [
-                          ElevatedButton(
-                              onPressed: (){},
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryColor,
-                              ),
-                              child: Text("Okay",style: TextStyle(
-                                color: Colors.white,
-                              ),))
-                        ],
-                      ));
-                    },
-                  );
-                },
-                child: Text(
-                  "Sign Up",
-                  style: TextStyle(color: Colors.white, fontSize: 20),
+                TextFormField(
+                  controller: phoneControler,
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter your number";
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Phone",
+                  ),
                 ),
-              )
-            ],
+                SizedBox(
+                  height: 40,
+                ),
+                TextFormField(
+                  controller: emailAddressControler,
+                  keyboardType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter your e-mail";
+                    }
+                    final bool emailValid =
+                    RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[gmail]+\.[com]+")
+                        .hasMatch(value);
+                    if(!emailValid){
+                      return "Please enter valid e-mail";
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Email Address",
+                  ),
+                ),
+                SizedBox(
+                  height: 40,
+                ),
+                TextFormField(
+                  controller: passwordControler,
+                  keyboardType: TextInputType.text,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Enter your password";
+                    }
+                    RegExp regex =
+                    RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#\$&*~]).{8,}$');
+                    if (!regex.hasMatch(value)) {
+                        return 'Enter valid password';
+                      } else {
+                        return null;
+                      }
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Password",
+                  ),
+                ),
+                SizedBox(
+                  height: 80,
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryColor),
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      FireBaseFunction.createAccount(
+                        name: nameControler.text,
+                        age: int.parse(ageControler.text),
+                        phone: int.parse(phoneControler.text),
+                        emailAddressControler.text,
+                        passwordControler.text,
+                        onSuccess: () {
+                          Navigator.pushNamedAndRemoveUntil(
+                              context, SignInAcc.routeName, (route) => false);
+                        },
+                        onError: (message) {
+                          showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                    title: Text("Error"),
+                                    content: Text(message),
+                                    actions: [
+                                      ElevatedButton(
+                                          onPressed: () {},
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor:
+                                                AppColors.primaryColor,
+                                          ),
+                                          child: Text(
+                                            "Okay",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                          ))
+                                    ],
+                                  ));
+                        },
+                      );
+                    }
+                  },
+                  child: Text(
+                    "Sign Up",
+                    style: TextStyle(color: Colors.white, fontSize: 20),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),

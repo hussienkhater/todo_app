@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:todo_project/edit_task.dart';
 import 'package:todo_project/providers/edit_show_date_picker.dart';
+import 'package:todo_project/providers/my_provider.dart';
 import 'package:todo_project/providers/show_date_picker.dart';
 import 'package:todo_project/register/create_acc.dart';
 import 'package:todo_project/register/sign_in.dart';
-
 import 'firebase_options.dart';
 import 'home.dart';
 import 'models/task_model.dart';
@@ -21,6 +21,9 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (context) => MyProvider(),
+        ),
         ChangeNotifierProvider(
           create: (context) => ShowDatePickerProvider(),
         ),
@@ -38,9 +41,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var provider = Provider.of<MyProvider>(context);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: "SignIn",
+      initialRoute: provider.firebaseUser == null
+          ? SignInAcc.routeName
+          : HomeScreen.routeName,
       routes: {
         HomeScreen.routeName: (context) => HomeScreen(),
         EditTask.routeName: (context) {

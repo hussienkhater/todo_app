@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -39,8 +40,6 @@ class _EditTaskState extends State<EditTask> {
 
   @override
   Widget build(BuildContext context) {
-    var pro = Provider.of<EditShowDatePickerProvider>(context);
-
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -127,6 +126,7 @@ class _EditTaskState extends State<EditTask> {
                           backgroundColor: AppColors.primaryColor),
                       onPressed: () {
                         TaskModel task = TaskModel(
+                          userId: FirebaseAuth.instance.currentUser!.uid,
                           id: widget.taskModel.id,
                           title: editedTitle.text,
                           subTitle: editedSupTitle.text,

@@ -1,4 +1,4 @@
-class TaskModel {
+class AddUserModel {
   String id;
   String name;
   int age;
@@ -6,14 +6,14 @@ class TaskModel {
   String email;
   String password;
 
-  TaskModel(
+  AddUserModel(
       {this.id = "",
         required this.name,
         required this.age,
         required this.phone,
         required this.email,
       required this.password});
-  TaskModel.fromJson(Map<String, dynamic> json)
+  AddUserModel.fromJson(Map<String, dynamic> json)
       : this(
       name: json['name'],
       age: json['age'],

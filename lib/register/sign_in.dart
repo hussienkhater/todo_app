@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:todo_project/app_colors.dart';
 import 'package:todo_project/firebase_functions.dart';
 import 'package:todo_project/home.dart';
+import 'package:todo_project/providers/my_provider.dart';
 import 'package:todo_project/register/create_acc.dart';
 
 class SignInAcc extends StatelessWidget {
@@ -13,6 +15,7 @@ class SignInAcc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var provider=Provider.of<MyProvider>(context);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
@@ -58,6 +61,8 @@ class SignInAcc extends StatelessWidget {
                   emailAddressControler.text,
                   passwordControler.text,
                   onSuccess: () {
+                    provider.initUser();
+                    Future.delayed(Duration(milliseconds: 500));
                     Navigator.pushNamedAndRemoveUntil(context, HomeScreen.routeName, (route)=>false);
                   },
                   onError: (message) {

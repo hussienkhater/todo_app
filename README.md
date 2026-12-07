@@ -1,16 +1,47 @@
-# todo_project
+# Todo App (Firestore)
 
-A new Flutter project.
+Task manager with real persistence: Firebase Auth for accounts, Cloud Firestore for the
+tasks, Provider for state. The first app on this account with a real backend behind it.
 
-## Getting Started
+## What's inside
 
-This project is a starting point for a Flutter application.
+- Sign in / create account with Firebase Auth
+- Per-user tasks in Cloud Firestore, read and written through a typed converter
+  (`withConverter<TaskModel>`)
 
-A few resources to get you started if this is your first Flutter project:
+- Add a task from a bottom sheet, edit it on its own screen
+- Swipe actions on task rows (`flutter_slidable`) for edit and delete
+- A calendar timeline of tasks (`calendar_timeline`) and `intl`-formatted dates
+- Settings tab
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+`firebase_core`, `firebase_auth`, `cloud_firestore`, `provider`, `calendar_timeline`,
+`flutter_slidable`, `intl`
+
+## Structure
+
+```
+lib/
+  main.dart  home.dart  task_item.dart  edit_task.dart
+  bottom sheet/   add_bottom_sheet.dart
+  models/         task_model, add_user_model
+  providers/      my_provider, date pickers
+  register/       sign_in, create_acc
+  tabs/           task_tab, setting_tab
+  firebase_functions.dart
+```
+
+## Running it
+
+```bash
+flutter pub get
+flutterfire configure          # your own Firebase project
+# enable Email/Password sign-in and Cloud Firestore
+flutter run
+```
+
+## Roadmap
+
+- Move the Firestore calls behind a repository.
+- Task reminders and notifications.
